@@ -15,7 +15,7 @@
 
 ## 📖 概要
 
-**TermAddIn_Omron** は、Excel 総合通信アドイン **TermAddIn** 上で動作する ** オムロン（OMRON）製 PLC（SYSMAC CS / CJ / CP / NJ / NX シリーズ）向け FINS / HostLink 通信専用エクステンション（機能ドメイン単一 DLL）** です。
+**TermAddIn_Omron** は、Excel 総合通信アドイン **TermAddIn** 上で動作する **オムロン（OMRON）製 PLC（SYSMAC CS / CJ / CP / NJ / NX シリーズ）向け FINS / HostLink 通信専用エクステンション（機能ドメイン単一 DLL・FINS TCP/UDP は IPv4 / IPv6 デュアルスタック標準対応）** です。
 
 オムロン製 PLC の内蔵 Ethernet ポート・Ethernet ユニット（CJ1W-ETN21 等）・RS-232C シリアルポートと、 **FINS/UDP（標準ポート 9600） ** 、 **FINS/TCP（自動ノードアドレス通知ハンドシェイク付き） ** 、および ** シリアル HostLink（上位リンク FA・Cモード、8ビット XOR FCS 自動計算）** を用いて高速・高信頼に直接交信します。
 
@@ -149,6 +149,7 @@ FINS/UDP を用いた SYSMAC データメモリ（`DM100`〜`DM101`）一括読�
 ```csv
 ; 1. OMRON FINS 通信回線をオープン（UDP/IP, Port 9600）
 ,SEQUENCE, 010, Fins_Open, "192.168.250.1", "9600", "UDP"
+; ※ IPv6 接続時は "::1" / "[::1]" / "fe80::1%12" やポート併記 "[::1]:9600" にも対応
 ; 2. DM100 から 2 ワード一括読出を実行（16進形式）
 ,SEQUENCE, 020, Fins_ReadWord, "DM100", 2, "PLC_DM100", "HEX"
 ; 3. 通信回線をクローズして終了
@@ -156,10 +157,12 @@ FINS/UDP を用いた SYSMAC データメモリ（`DM100`〜`DM101`）一括読�
 ,SEQUENCE, 040, Exit
 ```
 
-### 同梱サンプルマクロ・AI自動生成プロンプト集
-FINS/UDP・FINS/TCP・シリアル HostLink に対応した動作確認用マクロスクリプト（CSV）および AI 自動生成プロンプトが **`Sample/Omron/`** に収録されています（インストール時には `C:\Program Files (x86)\Monaca_App_Store\Monaca Sample\Omron\` へ配置され、デスクトップの `Monaca\Sample` ショートカットから参照できます）。
+### 同梱サンプル資材（マクロ・Excel ブック・TermEmulator プロファイル・AI自動生成プロンプト）
+FINS/UDP・FINS/TCP・シリアル HostLink に対応した動作確認用マクロスクリプト（CSV）、実行用 Excel ブック（`.xlsx`）、`TermEmulator` 仮想 PLC プロファイル（`.temu.xml`）、および AI 自動生成プロンプトが **`Sample/Omron/`** に収録されています（インストール時には `C:\Program Files (x86)\Monaca_App_Store\Monaca Sample\Omron\` へ配置され、デスクトップの `Monaca\Sample` ショートカットから参照できます）。
 
 * **[`Sample/Omron/Omron_FINS.csv`](./Sample/Omron/Omron_FINS.csv)**: OMRON FINS / HostLink 汎用マクロスクリプトサンプル
+* **[`Sample/Omron/Omron_FINS.xlsx`](./Sample/Omron/Omron_FINS.xlsx)**: OMRON FINS / HostLink 実行用 Excel サンプルブック（`Sheet1`＋`使い方`）
+* **[`Sample/Omron/Omron_FINS.temu.xml`](./Sample/Omron/Omron_FINS.temu.xml)**: OMRON FINS / HostLink `TermEmulator` 仮想 PLC プロファイル
 * **[`Sample/Omron/Omron_FINS_prompt.md`](./Sample/Omron/Omron_FINS_prompt.md)**: OMRON FINS / HostLink 用マクロスクリプト AI 自動生成プロンプト
 
 ---
@@ -178,7 +181,7 @@ FINS/UDP・FINS/TCP・シリアル HostLink に対応した動作確認用マク
 | **週額サブスクリプション**<br>週単位で手軽に利用できるプランです。短期評価や単発テストにおすすめです。 | **¥1,500** / 週 | [👉 週額プランに申し込む](https://stripe-license-generator.y-nakai-5a3.workers.dev/?target=omron) |
 
 * ※ **ライセンスファイル名**: `TermAddIn_Omron.License`
-* ※ **配置先**: `%USERPROFILE%\Desktop\Monaca\TermAddIn_Omron.License`（設定ファイル `Setting.xml` と同階層）
+* ※ **推奨配置先**: `%USERPROFILE%\Desktop\Monaca\License\TermAddIn_Omron.License`（デスクトップ上の `Monaca` フォルダ内の `License` フォルダへ配置。フォルダが無い場合は新規作成してください。従来の `%USERPROFILE%\Desktop\Monaca\` 直下でも互換認識されます）
 * ※ **ライセンス形態**: 1 ユーザー / 1 PC（ノードロック方式：`PC名` および `ログインユーザー名` に紐づけ）
 
 ---

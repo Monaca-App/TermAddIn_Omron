@@ -8,22 +8,25 @@ TITLE, "オムロンPLCデータ収集 (OMRON FINS / HostLink)"
 ; ------------------------------------------------------------------------------
 ; コマンド定義: PORT_OPEN (通信ポート接続)
 ; ------------------------------------------------------------------------------
-COMMAND, "PORT_OPEN"
-,PARAM, PROTOCOL, List, "通信プロトコル(空欄=プロパティ)", "", "UDP", "TCP", "Serial"
-,PARAM, ENDPOINT, List, "接続先IP/COM(空欄=プロパティ)", "", "127.0.0.1", "192.168.250.1", "COM10"
-,PARAM, PORT_OPT, List, "ポート/条件(空欄=プロパティ)", "", "9600", "9600,E,7,2"
-,PARAM, DEST_NET, List, "宛先ネットワーク(空欄=プロパティ)", "", "0", "1", "2"
-,PARAM, DEST_NODE, List, "宛先ノード(空欄=プロパティ)", "", "0", "1", "2", "10"
-,PARAM, SRC_NODE, List, "自局ノード(空欄=プロパティ)", "", "1", "2", "10"
-,PARAM, UNIT_NO, List, "ユニット/局番(空欄=プロパティ)", "", "0", "1", "2"
+COMMAND, "FINS_PORT_OPEN"
+,PARAM, PROTOCOL, List, "通信プロトコル", "", "UDP", "TCP", "Serial"
+,PARAM, ENDPOINT, List, "接続先IP/COM", "", "127.0.0.1", "192.168.250.1", "COM10", "::1"
+,PARAM, PORT_OPT, List, "ポート/条件", "", "9600", "シリアル標準"
+,PARAM, DEST_NET, List, "宛先ネットワーク", "", "0", "1", "2"
+,PARAM, DEST_NODE, List, "宛先ノード", "", "0", "1", "2", "10"
+,PARAM, SRC_NODE, List, "自局ノード", "", "1", "2", "10"
+,PARAM, UNIT_NO, List, "ユニット/局番", "", "0", "1", "2"
 ,SEQUENCE, 10, Fins_Mode, "$PROTOCOL$", "$DEST_NET$", "$DEST_NODE$", "$SRC_NODE$", "$UNIT_NO$"
-,SEQUENCE, 20, Fins_Open, "$ENDPOINT$", "$PORT_OPT$", "$PROTOCOL$"
-,SEQUENCE, 30, Exit
+,SEQUENCE, 20, Judge, EQU, "$PORT_OPT$", "シリアル標準", #OPEN_NORMAL#
+,SEQUENCE, 22, Fins_Open, "$ENDPOINT$", "9600,E,7,2", "$PROTOCOL$"
+,SEQUENCE, 24, Jump, #OPEN_DONE#
+,SEQUENCE, #OPEN_NORMAL#, Fins_Open, "$ENDPOINT$", "$PORT_OPT$", "$PROTOCOL$"
+,SEQUENCE, #OPEN_DONE#, Exit
 
 ; ------------------------------------------------------------------------------
 ; コマンド定義: READ_START (読み出し開始・初期確認)
 ; ------------------------------------------------------------------------------
-COMMAND, "READ_START", ON
+COMMAND, "FINS_READ_START", ON
 ,PARAM, DEV_TYPE, List, "デバイス種別", "DM", "CIO", "WR", "HR", "AR", "EM"
 ,PARAM, ADDR_STATUS, Text, "状態確認チャネル", "100"
 ,PARAM, ADDR_CTRL, Text, "制御コマンドチャネル", "101"
@@ -39,16 +42,25 @@ COMMAND, "READ_START", ON
 ; ------------------------------------------------------------------------------
 ; コマンド定義: NUM_READ (数値データ読み出し)
 ; ------------------------------------------------------------------------------
-COMMAND, "NUM_READ", "RESULT_DATA"
+COMMAND, "FINS_NUM_READ", "RESULT_DATA"
 ,PARAM, DEV_TYPE, List, "デバイス種別", "DM", "CIO", "WR", "HR", "AR", "EM"
 ,PARAM, DEV_ADDR, Text, "読出チャネル番号", "200"
 ,PARAM, POINTS, Text, "読出点数", "1"
 ,PARAM, ADDR_CTRL, Text, "復旧制御チャネル", "101"
 ,PARAM, VAL_RECOVERY, Text, "復旧制御設定値", "0x0002"
+,PARAM, OUT_RADIX, List, "出力基数", "DEC", "HEX"
+,PARAM, TIMESTAMP_EN, List, "タイムスタンプ付加", "false", "true"
 ,PARAM, RESULT_DATA, Range, "読出データ結果", ""
-,SEQUENCE, #RETRY#, Fins_ReadWord, "$DEV_TYPE$$DEV_ADDR$", "$POINTS$", "RESULT_DATA", "DEC"
-,SEQUENCE, 20, Judge, NEQ, "$RESULT_DATA$", "ERROR_TIMEOUT", #RETRY_FAIL#
-,SEQUENCE, 30, Judge, NEQ, "$RESULT_DATA$", "ERROR_INCOMPLETE", #RETRY_FAIL#
+,PARAM, RAW_VAL, Work, "受信ワーク値", ""
+,SEQUENCE, 5, Time_Stamp, $TIMESTAMP_EN$
+,SEQUENCE, #RETRY#, Fins_ReadWord, "$DEV_TYPE$$DEV_ADDR$", "$POINTS$", "RAW_VAL", "$OUT_RADIX$"
+,SEQUENCE, 20, Judge, NEQ, "$RAW_VAL$", "ERROR_TIMEOUT", #RETRY_FAIL#
+,SEQUENCE, 30, Judge, NEQ, "$RAW_VAL$", "ERROR_INCOMPLETE", #RETRY_FAIL#
+,SEQUENCE, 32, Judge, EQU, "$TIMESTAMP_EN$", "true", #PARSE_NO_TS#
+,SEQUENCE, 34, Set_Data, "RESULT_DATA", "[ %s %s ] R:%s", "%s, %s, %s"
+,SEQUENCE, 36, Jump, #FINISH#
+,SEQUENCE, #PARSE_NO_TS#, Set_Data, "RESULT_DATA", "R:%s", "%s"
+,SEQUENCE, #FINISH#, Time_Stamp, false
 ,SEQUENCE, 40, Exit
 ,SEQUENCE, #RETRY_FAIL#, Fins_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_RECOVERY$"
 ,SEQUENCE, 60, Jump, #RETRY#
@@ -56,28 +68,44 @@ COMMAND, "NUM_READ", "RESULT_DATA"
 ; ------------------------------------------------------------------------------
 ; コマンド定義: REG_READ (チャネルHEX一括読み出し)
 ; ------------------------------------------------------------------------------
-COMMAND, "REG_READ", "RESULT_DATA"
+COMMAND, "FINS_REG_READ", "RESULT_DATA"
 ,PARAM, DEV_TYPE, List, "デバイス種別", "DM", "CIO", "WR", "HR", "AR", "EM"
 ,PARAM, DEV_ADDR, Text, "読出チャネル番号", "200"
 ,PARAM, POINTS, Text, "読出点数", "2"
+,PARAM, TIMESTAMP_EN, List, "タイムスタンプ付加", "false", "true"
 ,PARAM, RESULT_DATA, Range, "チャネルHEXデータ", ""
-,SEQUENCE, 10, Fins_ReadWord, "$DEV_TYPE$$DEV_ADDR$", "$POINTS$", "RESULT_DATA", "HEX"
+,PARAM, RAW_VAL, Work, "受信ワーク値", ""
+,SEQUENCE, 5, Time_Stamp, $TIMESTAMP_EN$
+,SEQUENCE, 10, Fins_ReadWord, "$DEV_TYPE$$DEV_ADDR$", "$POINTS$", "RAW_VAL", "HEX"
+,SEQUENCE, 12, Judge, EQU, "$TIMESTAMP_EN$", "true", #PARSE_NO_TS#
+,SEQUENCE, 14, Set_Data, "RESULT_DATA", "[ %s %s ] R:%s", "%s, %s, %s"
+,SEQUENCE, 16, Jump, #FINISH#
+,SEQUENCE, #PARSE_NO_TS#, Set_Data, "RESULT_DATA", "R:%s", "%s"
+,SEQUENCE, #FINISH#, Time_Stamp, false
 ,SEQUENCE, 20, Exit
 
 ; ------------------------------------------------------------------------------
 ; コマンド定義: BIT_CHECK (運転ステータスビット確認)
 ; ------------------------------------------------------------------------------
-COMMAND, "BIT_CHECK", "BIT_STATUS"
+COMMAND, "FINS_BIT_CHECK", "BIT_STATUS"
 ,PARAM, BIT_DEV, Text, "監視先頭ビット", "CIO0.00"
 ,PARAM, BIT_POINTS, Text, "読出ビット点数", "4"
+,PARAM, TIMESTAMP_EN, List, "タイムスタンプ付加", "false", "true"
 ,PARAM, BIT_STATUS, Range, "ビット状態結果", ""
-,SEQUENCE, 10, Fins_ReadBit, "$BIT_DEV$", "$BIT_POINTS$", "BIT_STATUS"
+,PARAM, RAW_VAL, Work, "受信ワーク値", ""
+,SEQUENCE, 5, Time_Stamp, $TIMESTAMP_EN$
+,SEQUENCE, 10, Fins_ReadBit, "$BIT_DEV$", "$BIT_POINTS$", "RAW_VAL"
+,SEQUENCE, 12, Judge, EQU, "$TIMESTAMP_EN$", "true", #PARSE_NO_TS#
+,SEQUENCE, 14, Set_Data, "BIT_STATUS", "[ %s %s ] R:%s", "%s, %s, %s"
+,SEQUENCE, 16, Jump, #FINISH#
+,SEQUENCE, #PARSE_NO_TS#, Set_Data, "BIT_STATUS", "R:%s", "%s"
+,SEQUENCE, #FINISH#, Time_Stamp, false
 ,SEQUENCE, 20, Exit
 
 ; ------------------------------------------------------------------------------
 ; コマンド定義: PORT_CLOSE (通信ポート切断)
 ; ------------------------------------------------------------------------------
-COMMAND, "PORT_CLOSE"
+COMMAND, "FINS_PORT_CLOSE"
 ,PARAM, DEV_TYPE, List, "デバイス種別", "DM", "CIO", "WR", "HR", "AR", "EM"
 ,PARAM, ADDR_CTRL, Text, "制御コマンドチャネル", "101"
 ,PARAM, VAL_RESET, Text, "復旧初期設定値", "0x0000"
