@@ -43,6 +43,17 @@ VBA マクロを一切記述することなく、 **標準の `.xlsx`（マク�
 
 ---
 
+## 🖥️ GUI 画面の構成と操作方法
+
+TermAddIn メイン画面の **[通信モード(M)]** で **$(System.Collections.Hashtable.Mode)** を選択し、 **[通信ポート(C)] ➔ [プロパティ(P)]** を開くと、本エクステンション専用の **「OMRON FINS」タブ** が表示されます。
+
+![TermAddIn_Omron 通信設定画面](./Manual/Omron/images/term_properties_omron.svg)
+
+* **FINS / HostLink 接続設定**: 通信経路（FINS/UDP・FINS/TCP・HostLink シリアル）、IP アドレス・ポート番号（既定 `9600`）、送信先／送信元ネットワーク・ノード・ユニットアドレスを設定します。
+* **タイムアウト・検証連携**: 応答タイムアウト設定のほか、`TermEmulator` の OMRON FINS / HostLink 仮想スレーブとの実機レス検証に対応しています。
+* **詳細マニュアル**: 各設定項目の詳細および TermEmulator 仮想機器連携手順は、 **[Omron アドイン取扱説明書](./Manual/Omron/Omron取扱説明書.Md)** を参照してください。
+
+---
 ## 🔌 提供コマンド一覧（全 9 コマンド）
 
 各コマンドの詳細な構文・パラメータ仕様・記述例は、以下の個別リファレンスをご参照ください。
