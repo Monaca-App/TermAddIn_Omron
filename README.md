@@ -47,11 +47,11 @@ VBA マクロを一切記述することなく、 **標準の `.xlsx`（マク�
 
 TermAddIn メイン画面の **[通信モード(M)]** で **$(System.Collections.Hashtable.Mode)** を選択し、 **[通信ポート(C)] ➔ [プロパティ(P)]** を開くと、本エクステンション専用の **「OMRON FINS」タブ** が表示されます。
 
-![TermAddIn_Omron 通信設定画面](https://github.com/Monaca-App/TermAddIn/raw/main/Manual/Omron/images/term_properties_omron.svg)
+![TermAddIn_Omron 通信設定画面](./Manual/Omron/images/term_properties_omron.svg)
 
 * **FINS / HostLink 接続設定**: 通信経路（FINS/UDP・FINS/TCP・HostLink シリアル）、IP アドレス・ポート番号（既定 `9600`）、送信先／送信元ネットワーク・ノード・ユニットアドレスを設定します。
 * **タイムアウト・検証連携**: 応答タイムアウト設定のほか、`TermEmulator` の OMRON FINS / HostLink 仮想スレーブとの実機レス検証に対応しています。
-* **詳細マニュアル**: 各設定項目の詳細および TermEmulator 仮想機器連携手順は、 **[Omron アドイン取扱説明書](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/Omron/Omron取扱説明書.Md)** を参照してください。
+* **詳細マニュアル**: 各設定項目の詳細および TermEmulator 仮想機器連携手順は、 **[Omron アドイン取扱説明書](./Manual/Omron/Omron取扱説明書.Md)** を参照してください。
 
 ---
 ## 🔌 提供コマンド一覧（全 9 コマンド）
@@ -62,25 +62,25 @@ TermAddIn メイン画面の **[通信モード(M)]** で **$(System.Collections
 
 | コマンド名 | 構文概要 | 主な役割・用途 | 詳細マニュアル |
 | :--- | :--- | :--- | :---: |
-| **`Fins_Open`** | `Fins_Open, "[Endpoint]", "[PortOrOption]", "[Protocol]"` | FINS（UDP/TCP）または HostLink（Serial）回線を開設 | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/Omron/Fins_Open.Md) |
-| **`Fins_Close`** | `Fins_Close` | 通信回線を安全に切断・リソース解放 | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/Omron/Fins_Close.Md) |
-| **`Fins_Mode`** | `Fins_Mode, "[Protocol]", [DestNet], [DestNode], [SrcNode], [UnitNo]` | トランスポート方式および FINS ネットワーク・ノード番号設定 | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/Omron/Fins_Mode.Md) |
+| **`Fins_Open`** | `Fins_Open, "[Endpoint]", "[PortOrOption]", "[Protocol]"` | FINS（UDP/TCP）または HostLink（Serial）回線を開設 | [詳細説明](./Manual/Omron/Fins_Open.Md) |
+| **`Fins_Close`** | `Fins_Close` | 通信回線を安全に切断・リソース解放 | [詳細説明](./Manual/Omron/Fins_Close.Md) |
+| **`Fins_Mode`** | `Fins_Mode, "[Protocol]", [DestNet], [DestNode], [SrcNode], [UnitNo]` | トランスポート方式および FINS ネットワーク・ノード番号設定 | [詳細説明](./Manual/Omron/Fins_Mode.Md) |
 
 ### デバイスアクセス・高水準コマンド（4 コマンド）
 
 | コマンド名 | 構文概要 | 主な役割・用途 | 詳細マニュアル |
 | :--- | :--- | :--- | :---: |
-| **`Fins_ReadWord`** | `Fins_ReadWord, "[Device]", [Points], "[DestKey]", "[Format]"` | ワード（チャネル）一括読出（FINS 0101） | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/Omron/Fins_ReadWord.Md) |
-| **`Fins_WriteWord`** | `Fins_WriteWord, "[Device]", "[Values]"` | ワード（チャネル）一括書込（FINS 0102） | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/Omron/Fins_WriteWord.Md) |
-| **`Fins_ReadBit`** | `Fins_ReadBit, "[Device]", [Points], "[DestKey]"` | ビット状態一括読出（FINS 0101 ビット指定） | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/Omron/Fins_ReadBit.Md) |
-| **`Fins_WriteBit`** | `Fins_WriteBit, "[Device]", "[Values]"` | ビット状態一括書込（FINS 0102 ビット指定） | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/Omron/Fins_WriteBit.Md) |
+| **`Fins_ReadWord`** | `Fins_ReadWord, "[Device]", [Points], "[DestKey]", "[Format]"` | ワード（チャネル）一括読出（FINS 0101） | [詳細説明](./Manual/Omron/Fins_ReadWord.Md) |
+| **`Fins_WriteWord`** | `Fins_WriteWord, "[Device]", "[Values]"` | ワード（チャネル）一括書込（FINS 0102） | [詳細説明](./Manual/Omron/Fins_WriteWord.Md) |
+| **`Fins_ReadBit`** | `Fins_ReadBit, "[Device]", [Points], "[DestKey]"` | ビット状態一括読出（FINS 0101 ビット指定） | [詳細説明](./Manual/Omron/Fins_ReadBit.Md) |
+| **`Fins_WriteBit`** | `Fins_WriteBit, "[Device]", "[Values]"` | ビット状態一括書込（FINS 0102 ビット指定） | [詳細説明](./Manual/Omron/Fins_WriteBit.Md) |
 
 ### 汎用 FINS / HostLink フレーム送受信コマンド（2 コマンド）
 
 | コマンド名 | 構文概要 | 主な役割・用途 | 詳細マニュアル |
 | :--- | :--- | :--- | :---: |
-| **`Fins_Send`** | `Fins_Send, "[Frame]"` | 任意の FINS PDU または HostLink コマンドを直接送信 | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/Omron/Fins_Send.Md) |
-| **`Fins_Receive`** | `Fins_Receive, "[DestKey]", "[Format]"` | 応答フレームを受信・終了コード／FCS 検証後にデータ抽出 | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/Omron/Fins_Receive.Md) |
+| **`Fins_Send`** | `Fins_Send, "[Frame]"` | 任意の FINS PDU または HostLink コマンドを直接送信 | [詳細説明](./Manual/Omron/Fins_Send.Md) |
+| **`Fins_Receive`** | `Fins_Receive, "[DestKey]", "[Format]"` | 応答フレームを受信・終了コード／FCS 検証後にデータ抽出 | [詳細説明](./Manual/Omron/Fins_Receive.Md) |
 
 ---
 
