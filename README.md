@@ -54,6 +54,7 @@ TermAddIn メイン画面の **[通信モード(M)]** で **OMRON FINS / Sysmac*
 * **詳細マニュアル**: 各設定項目の詳細および TermEmulator 仮想機器連携手順は、 **[Omron アドイン取扱説明書](./Manual/Omron/Omron取扱説明書.Md)** を参照してください。
 
 ---
+
 ## 🔌 提供コマンド一覧（全 9 コマンド）
 
 各コマンドの詳細な構文・パラメータ仕様・記述例は、以下の個別リファレンスをご参照ください。
@@ -117,7 +118,7 @@ TermAddIn メイン画面の **[通信モード(M)]** で **OMRON FINS / Sysmac*
 1. **Microsoft Excel** および **Term** をすべて終了します。
 2. ダウンロードした **`TermAddIn_Omron_Setup.zip`** を展開し、 **`TermAnalysis.Omron/`** フォルダ内の **`setup.exe`** （または **`TermAnalysis.Omron.Setup.msi`** ）を実行します。
    * ※ 管理者権限（UAC 承認）が必要です。
-   * ※ 拡張 DLL は共通インストール先（`C:\Program Files (x86)\Monaca_App_Store\Monaca Common\`）へ配置され、サンプル資材が `C:\Program Files (x86)\Monaca_App_Store\Monaca Sample\Omron\` へ導入されます。
+   * ※ 拡張 DLL は共通インストール先（`C:\Program Files (x86)\Monaca_App_Store\Monaca Common\`）へ配置され、サンプル資材が `C:\Program Files (x86)\Monaca_App_Store\Monaca Sample\TermAddIn\PLC\Omron\` へ導入されます。
 3. インストール完了後、Excel（または `Term.exe`）を起動し、メイン画面の **`[通信モード]`** メニューから **`OMRON FINS`** が選択できることを確認します。
 
 ### アンインストール手順
@@ -169,7 +170,7 @@ FINS/UDP を用いた SYSMAC データメモリ（`DM100`〜`DM101`）一括読�
 ```
 
 ### 同梱サンプル資材（マクロ・Excel ブック・TermEmulator プロファイル・AI自動生成プロンプト）
-FINS/UDP・FINS/TCP・シリアル HostLink に対応した動作確認用マクロスクリプト（CSV）、実行用 Excel ブック（`.xlsx`）、`TermEmulator` 仮想 PLC プロファイル（`.temu.xml`）、および AI 自動生成プロンプトが **`Sample/Omron/`** に収録されています（インストール時には `C:\Program Files (x86)\Monaca_App_Store\Monaca Sample\Omron\` へ配置され、デスクトップの `Monaca\Sample` ショートカットから参照できます）。
+FINS/UDP・FINS/TCP・シリアル HostLink に対応した動作確認用マクロスクリプト（CSV）、実行用 Excel ブック（`.xlsx`）、`TermEmulator` 仮想 PLC プロファイル（`.temu.xml`）、および AI 自動生成プロンプトが **`Sample/Omron/`** に収録されています（インストール時には `C:\Program Files (x86)\Monaca_App_Store\Monaca Sample\TermAddIn\PLC\Omron\` へ配置され、デスクトップの `Monaca\Sample` ショートカットから参照できます）。
 
 * **[`Sample/Omron/Omron_FINS.csv`](./Sample/Omron/Omron_FINS.csv)**: OMRON FINS / HostLink 汎用マクロスクリプトサンプル
 * **[`Sample/Omron/Omron_FINS.xlsx`](./Sample/Omron/Omron_FINS.xlsx)**: OMRON FINS / HostLink 実行用 Excel サンプルブック（`Sheet1`＋`使い方`）

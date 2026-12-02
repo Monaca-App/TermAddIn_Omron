@@ -12,11 +12,11 @@
 1. **システム文法・構文規約（最優先遵守）**
    * `Manual/Apr/TermAddIn/マクロスクリプト取扱説明書.Md`（Term マクロスクリプト取扱説明書 兼 AI自動生成指示書）
 2. **通信・プロトコル個別仕様**
-   * `Manual/Apr/TermAddIn/Omron/Fins_Mode.Md`（FINS 通信方式・ルーティング番号設定）
-   * `Manual/Apr/TermAddIn/Omron/Fins_Open.Md` / `Manual/Apr/TermAddIn/Omron/Fins_Close.Md`（UDP/TCP/Serial 接続・切断）
-   * `Manual/Apr/TermAddIn/Omron/Fins_ReadWord.Md`（ワード一括読出：コマンド `0101`）
-   * `Manual/Apr/TermAddIn/Omron/Fins_WriteWord.Md`（ワード一括書込：コマンド `0102`）
-   * `Manual/Apr/TermAddIn/Omron/Fins_ReadBit.Md` / `Manual/Apr/TermAddIn/Omron/Fins_WriteBit.Md`（ビット一括読出・書込）
+   * `Manual/Apr/TermAddIn/PLC/Omron/Fins_Mode.Md`（FINS 通信方式・ルーティング番号設定）
+   * `Manual/Apr/TermAddIn/PLC/Omron/Fins_Open.Md` / `Manual/Apr/TermAddIn/PLC/Omron/Fins_Close.Md`（UDP/TCP/Serial 接続・切断）
+   * `Manual/Apr/TermAddIn/PLC/Omron/Fins_ReadWord.Md`（ワード一括読出：コマンド `0101`）
+   * `Manual/Apr/TermAddIn/PLC/Omron/Fins_WriteWord.Md`（ワード一括書込：コマンド `0102`）
+   * `Manual/Apr/TermAddIn/PLC/Omron/Fins_ReadBit.Md` / `Manual/Apr/TermAddIn/PLC/Omron/Fins_WriteBit.Md`（ビット一括読出・書込）
    * `Manual/Apr/Core/Sequence/Judge.Md`（比較判定・条件分岐制御）
    * `Manual/Apr/Core/Sequence/Jump.Md` / `Manual/Apr/Core/Param/Exit.Md`（無条件ジャンプ・終了制御）
 3. **対象通信仕様（実機エンジン `TermAnalysis.Omron` ランタイム引数規約）**
@@ -78,6 +78,7 @@
 4. **`COMMAND, "FINS_REG_READ", "RESULT_DATA"`**: 計測データチャネル（`DM200`）から指定点数を 16進数（`HEX`）で一括読み出しする。
 5. **`COMMAND, "FINS_BIT_CHECK", "BIT_STATUS"`**: 運転ステータスビット（`CIO0.00`）から指定点数の ON/OFF 状態を `Fins_ReadBit` で読み出す。
 6. **`COMMAND, "FINS_PORT_CLOSE"`**: 制御チャネル（`DM101`）を `0x0000` にリセットし、`Fins_Close` で回線を切断する。
+* **タイムスタンプ標準対応**: `FINS_NUM_READ` / `FINS_REG_READ` / `FINS_BIT_CHECK` では `TIMESTAMP_EN`（`List`, `"タイムスタンプ付加"`, `"false"`, `"true"`）および一時 `Work` 変数 `RAW_VAL` を定義し、`Time_Stamp, $TIMESTAMP_EN$` ➔ 読出 ➔ `Judge` 分岐＋標準 `Set_Data`（`[ %s %s ] R:%s` / `R:%s`）➔ 終了時 `Time_Stamp, false` で出力すること。
 
 ---
 
@@ -92,4 +93,3 @@
 * **プロパティ設定優先（既定動作）**: COM ポート・IP アドレス・ポート番号・通信条件・局番号・PC 番号・スレーブアドレス・ルーティング番号など、プロパティ設定画面で指定できる項目は **プロパティ設定を優先して使用すること** を基本とします。
 * **空欄 "" デフォルトの List 形式**: シーケンス用コマンドのパラメータとして上記項目を定義する場合は、必ず **""（空欄＝プロパティ設定を使用）を先頭デフォルトとした代表値の List 形式** で記述してください（例: `,PARAM, STATION_NO, List, "局番号", "", "00", "01", "02", "03"`）。
 * **省略パターンの両対応**: コマンド実行時は、引数自体を記述しない場合（パターン A）と、空文字 ""・空白・Excel 空セルを渡した場合（パターン B）の双方で自動的にプロパティ設定値が適用されます。一時的に別局へアクセスしたい場合のみリストから代表値を選択または直接入力してください。
-- [ ] **【タイムスタンプ標準対応】**: FINS_NUM_READ / FINS_REG_READ / FINS_BIT_CHECK にて `TIMESTAMP_EN`（`List`, `"タイムスタンプ付加"`, `"false"`, `"true"`）および一時 `Work` 変数 `RAW_VAL` を定義し、`Time_Stamp, $TIMESTAMP_EN$` ➔ 読出 ➔ `Judge` 分岐＋標準 `Set_Data`（`[ %s %s ] R:%s` / `R:%s`）➔ `Time_Stamp, false` で出力すること。
