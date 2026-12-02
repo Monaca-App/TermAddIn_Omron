@@ -17,7 +17,7 @@
 
 **TermAddIn_Omron** は、Excel 総合通信アドイン **TermAddIn** 上で動作する **オムロン（OMRON）製 PLC（SYSMAC CS / CJ / CP / NJ / NX シリーズ）向け FINS / HostLink 通信専用エクステンション（機能ドメイン単一 DLL・FINS TCP/UDP は IPv4 / IPv6 デュアルスタック標準対応）** です。
 
-オムロン製 PLC の内蔵 Ethernet ポート・Ethernet ユニット（CJ1W-ETN21 等）・RS-232C シリアルポートと、 **FINS/UDP（標準ポート 9600） ** 、 **FINS/TCP（自動ノードアドレス通知ハンドシェイク付き） ** 、および ** シリアル HostLink（上位リンク FA・Cモード、8ビット XOR FCS 自動計算）** を用いて高速・高信頼に直接交信します。
+オムロン製 PLC の内蔵 Ethernet ポート・Ethernet ユニット（CJ1W-ETN21 等）・RS-232C シリアルポートと、 **FINS/UDP（標準ポート 9600）** 、 **FINS/TCP（自動ノードアドレス通知ハンドシェイク付き）** 、および **シリアル HostLink（上位リンク FA・Cモード、8ビット XOR FCS 自動計算）** を用いて高速・高信頼に直接交信します。
 
 VBA マクロを一切記述することなく、 **標準の `.xlsx`（マクロ無効ブック）形式のままで SYSMAC 各種メモリエリア（DM, CIO, WR, HR, AR, EM, TIM, CNT）のワード・ビット一括読出・一括書込、および任意 FINS / HostLink 電文送受信** を安全に実行できます。
 
@@ -45,7 +45,7 @@ VBA マクロを一切記述することなく、 **標準の `.xlsx`（マク�
 
 ## 🖥️ GUI 画面の構成と操作方法
 
-TermAddIn メイン画面の **[通信モード(M)]** で **$(System.Collections.Hashtable.Mode)** を選択し、 **[通信ポート(C)] ➔ [プロパティ(P)]** を開くと、本エクステンション専用の **「OMRON FINS」タブ** が表示されます。
+TermAddIn メイン画面の **[通信モード(M)]** で **OMRON FINS / Sysmac** を選択し、 **[通信ポート(C)] ➔ [プロパティ(P)]** を開くと、本エクステンション専用の **「OMRON FINS」タブ** が表示されます。
 
 ![TermAddIn_Omron 通信設定画面](./Manual/Omron/images/term_properties_omron.svg)
 
