@@ -49,17 +49,25 @@ COMMAND, "FINS_NUM_READ", "RESULT_DATA"
 ,PARAM, ADDR_CTRL, Text, "復旧制御チャネル", "101"
 ,PARAM, VAL_RECOVERY, Text, "復旧制御設定値", "0x0002"
 ,PARAM, OUT_RADIX, List, "出力基数", "DEC", "HEX"
+,PARAM, COUNT, List, "取得回数", "1", "5", "10", "20", "50", "100"
+,PARAM, INTERVAL, List, "サンプリング周期(ms)", "100", "50", "200", "500", "1000", "2000"
 ,PARAM, TIMESTAMP_EN, List, "タイムスタンプ付加", "false", "true"
 ,PARAM, RESULT_DATA, Range, "読出データ結果", ""
 ,PARAM, RAW_VAL, Work, "受信ワーク値", ""
+,PARAM, LOOP_CNT, Work, "ループカウンタ", "0"
 ,SEQUENCE, 5, Time_Stamp, $TIMESTAMP_EN$
+,SEQUENCE, 6, Param_Set, "FINS_NUM_READ", "0", "LOOP_CNT"
 ,SEQUENCE, #RETRY#, Fins_ReadWord, "$DEV_TYPE$$DEV_ADDR$", "$POINTS$", "RAW_VAL", "$OUT_RADIX$"
 ,SEQUENCE, 20, Judge, NEQ, "$RAW_VAL$", "ERROR_TIMEOUT", #RETRY_FAIL#
 ,SEQUENCE, 30, Judge, NEQ, "$RAW_VAL$", "ERROR_INCOMPLETE", #RETRY_FAIL#
 ,SEQUENCE, 32, Judge, EQU, "$TIMESTAMP_EN$", "true", #PARSE_NO_TS#
 ,SEQUENCE, 34, Set_Data, "RESULT_DATA", "[ %s %s ] R:%s", "%s, %s, %s"
-,SEQUENCE, 36, Jump, #FINISH#
+,SEQUENCE, 36, Jump, #CHECK_COUNT#
 ,SEQUENCE, #PARSE_NO_TS#, Set_Data, "RESULT_DATA", "R:%s", "%s"
+,SEQUENCE, #CHECK_COUNT#, Param_Add, "FINS_NUM_READ", "LOOP_CNT", "1"
+,SEQUENCE, 170, Judge, LT, $LOOP_CNT$, $COUNT$, #FINISH#
+,SEQUENCE, 180, Wait, $INTERVAL$
+,SEQUENCE, 190, Jump, #RETRY#
 ,SEQUENCE, #FINISH#, Time_Stamp, false
 ,SEQUENCE, 40, Exit
 ,SEQUENCE, #RETRY_FAIL#, Fins_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_RECOVERY$"
@@ -72,15 +80,23 @@ COMMAND, "FINS_REG_READ", "RESULT_DATA"
 ,PARAM, DEV_TYPE, List, "デバイス種別", "DM", "CIO", "WR", "HR", "AR", "EM"
 ,PARAM, DEV_ADDR, Text, "読出チャネル番号", "200"
 ,PARAM, POINTS, Text, "読出点数", "2"
+,PARAM, COUNT, List, "取得回数", "1", "5", "10", "20", "50", "100"
+,PARAM, INTERVAL, List, "サンプリング周期(ms)", "100", "50", "200", "500", "1000", "2000"
 ,PARAM, TIMESTAMP_EN, List, "タイムスタンプ付加", "false", "true"
 ,PARAM, RESULT_DATA, Range, "チャネルHEXデータ", ""
 ,PARAM, RAW_VAL, Work, "受信ワーク値", ""
+,PARAM, LOOP_CNT, Work, "ループカウンタ", "0"
 ,SEQUENCE, 5, Time_Stamp, $TIMESTAMP_EN$
-,SEQUENCE, 10, Fins_ReadWord, "$DEV_TYPE$$DEV_ADDR$", "$POINTS$", "RAW_VAL", "HEX"
+,SEQUENCE, 6, Param_Set, "FINS_REG_READ", "0", "LOOP_CNT"
+,SEQUENCE, #LOOP_START#, Fins_ReadWord, "$DEV_TYPE$$DEV_ADDR$", "$POINTS$", "RAW_VAL", "HEX"
 ,SEQUENCE, 12, Judge, EQU, "$TIMESTAMP_EN$", "true", #PARSE_NO_TS#
 ,SEQUENCE, 14, Set_Data, "RESULT_DATA", "[ %s %s ] R:%s", "%s, %s, %s"
-,SEQUENCE, 16, Jump, #FINISH#
+,SEQUENCE, 16, Jump, #CHECK_COUNT#
 ,SEQUENCE, #PARSE_NO_TS#, Set_Data, "RESULT_DATA", "R:%s", "%s"
+,SEQUENCE, #CHECK_COUNT#, Param_Add, "FINS_REG_READ", "LOOP_CNT", "1"
+,SEQUENCE, 170, Judge, LT, $LOOP_CNT$, $COUNT$, #FINISH#
+,SEQUENCE, 180, Wait, $INTERVAL$
+,SEQUENCE, 190, Jump, #LOOP_START#
 ,SEQUENCE, #FINISH#, Time_Stamp, false
 ,SEQUENCE, 20, Exit
 
@@ -90,15 +106,23 @@ COMMAND, "FINS_REG_READ", "RESULT_DATA"
 COMMAND, "FINS_BIT_CHECK", "BIT_STATUS"
 ,PARAM, BIT_DEV, Text, "監視先頭ビット", "CIO0.00"
 ,PARAM, BIT_POINTS, Text, "読出ビット点数", "4"
+,PARAM, COUNT, List, "取得回数", "1", "5", "10", "20", "50", "100"
+,PARAM, INTERVAL, List, "サンプリング周期(ms)", "100", "50", "200", "500", "1000", "2000"
 ,PARAM, TIMESTAMP_EN, List, "タイムスタンプ付加", "false", "true"
 ,PARAM, BIT_STATUS, Range, "ビット状態結果", ""
 ,PARAM, RAW_VAL, Work, "受信ワーク値", ""
+,PARAM, LOOP_CNT, Work, "ループカウンタ", "0"
 ,SEQUENCE, 5, Time_Stamp, $TIMESTAMP_EN$
-,SEQUENCE, 10, Fins_ReadBit, "$BIT_DEV$", "$BIT_POINTS$", "RAW_VAL"
+,SEQUENCE, 6, Param_Set, "FINS_BIT_CHECK", "0", "LOOP_CNT"
+,SEQUENCE, #LOOP_START#, Fins_ReadBit, "$BIT_DEV$", "$BIT_POINTS$", "RAW_VAL"
 ,SEQUENCE, 12, Judge, EQU, "$TIMESTAMP_EN$", "true", #PARSE_NO_TS#
 ,SEQUENCE, 14, Set_Data, "BIT_STATUS", "[ %s %s ] R:%s", "%s, %s, %s"
-,SEQUENCE, 16, Jump, #FINISH#
+,SEQUENCE, 16, Jump, #CHECK_COUNT#
 ,SEQUENCE, #PARSE_NO_TS#, Set_Data, "BIT_STATUS", "R:%s", "%s"
+,SEQUENCE, #CHECK_COUNT#, Param_Add, "FINS_BIT_CHECK", "LOOP_CNT", "1"
+,SEQUENCE, 170, Judge, LT, $LOOP_CNT$, $COUNT$, #FINISH#
+,SEQUENCE, 180, Wait, $INTERVAL$
+,SEQUENCE, 190, Jump, #LOOP_START#
 ,SEQUENCE, #FINISH#, Time_Stamp, false
 ,SEQUENCE, 20, Exit
 
