@@ -16,6 +16,7 @@ COMMAND, "FINS_PORT_OPEN"
 ,PARAM, DEST_NODE, List, "宛先ノード", "", "0", "1", "2", "10"
 ,PARAM, SRC_NODE, List, "自局ノード", "", "1", "2", "10"
 ,PARAM, UNIT_NO, List, "ユニット/局番", "", "0", "1", "2"
+
 ,SEQUENCE, 10, Fins_Mode, "$PROTOCOL$", "$DEST_NET$", "$DEST_NODE$", "$SRC_NODE$", "$UNIT_NO$"
 ,SEQUENCE, 20, Judge, EQU, "$PORT_OPT$", "シリアル標準", #OPEN_NORMAL#
 ,SEQUENCE, 22, Fins_Open, "$ENDPOINT$", "9600,E,7,2", "$PROTOCOL$"
@@ -33,6 +34,7 @@ COMMAND, "FINS_READ_START", ON
 ,PARAM, POINTS, Text, "アクセス点数", "1"
 ,PARAM, VAL_INIT_CTRL, Text, "開始要求設定値", "0x0001"
 ,PARAM, STATUS, Work, "判定結果", ""
+
 ,SEQUENCE, 10, Fins_ReadWord, "$DEV_TYPE$$ADDR_STATUS$", "$POINTS$", "STATUS", "DEC"
 ,SEQUENCE, 20, Judge, EQU, "$STATUS$", "0", #ERR_EXIT#
 ,SEQUENCE, 30, Fins_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_INIT_CTRL$"
@@ -55,6 +57,7 @@ COMMAND, "FINS_NUM_READ", "RESULT_DATA"
 ,PARAM, RESULT_DATA, Range, "読出データ結果", ""
 ,PARAM, RAW_VAL, Work, "受信ワーク値", ""
 ,PARAM, LOOP_CNT, Work, "ループカウンタ", "0"
+
 ,SEQUENCE, 5, Time_Stamp, $TIMESTAMP_EN$
 ,SEQUENCE, 6, Param_Set, "FINS_NUM_READ", "0", "LOOP_CNT"
 ,SEQUENCE, #RETRY#, Fins_ReadWord, "$DEV_TYPE$$DEV_ADDR$", "$POINTS$", "RAW_VAL", "$OUT_RADIX$"
@@ -86,6 +89,7 @@ COMMAND, "FINS_REG_READ", "RESULT_DATA"
 ,PARAM, RESULT_DATA, Range, "チャネルHEXデータ", ""
 ,PARAM, RAW_VAL, Work, "受信ワーク値", ""
 ,PARAM, LOOP_CNT, Work, "ループカウンタ", "0"
+
 ,SEQUENCE, 5, Time_Stamp, $TIMESTAMP_EN$
 ,SEQUENCE, 6, Param_Set, "FINS_REG_READ", "0", "LOOP_CNT"
 ,SEQUENCE, #LOOP_START#, Fins_ReadWord, "$DEV_TYPE$$DEV_ADDR$", "$POINTS$", "RAW_VAL", "HEX"
@@ -112,6 +116,7 @@ COMMAND, "FINS_BIT_CHECK", "BIT_STATUS"
 ,PARAM, BIT_STATUS, Range, "ビット状態結果", ""
 ,PARAM, RAW_VAL, Work, "受信ワーク値", ""
 ,PARAM, LOOP_CNT, Work, "ループカウンタ", "0"
+
 ,SEQUENCE, 5, Time_Stamp, $TIMESTAMP_EN$
 ,SEQUENCE, 6, Param_Set, "FINS_BIT_CHECK", "0", "LOOP_CNT"
 ,SEQUENCE, #LOOP_START#, Fins_ReadBit, "$BIT_DEV$", "$BIT_POINTS$", "RAW_VAL"
@@ -133,6 +138,7 @@ COMMAND, "FINS_PORT_CLOSE"
 ,PARAM, DEV_TYPE, List, "デバイス種別", "DM", "CIO", "WR", "HR", "AR", "EM"
 ,PARAM, ADDR_CTRL, Text, "制御コマンドチャネル", "101"
 ,PARAM, VAL_RESET, Text, "復旧初期設定値", "0x0000"
+
 ,SEQUENCE, 10, Fins_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_RESET$"
 ,SEQUENCE, 20, Fins_Close
 ,SEQUENCE, 30, Exit
